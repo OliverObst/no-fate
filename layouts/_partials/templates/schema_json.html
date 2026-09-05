@@ -81,11 +81,15 @@
             "articleBody" .Plain
             "wordCount" .WordCount
             "inLanguage" (.Language.Locale | default .Language.Lang)
-            "datePublished" (.PublishDate.Format "2006-01-02T15:04:05-07:00")
-            "dateModified" (.Lastmod.Format "2006-01-02T15:04:05-07:00")
             "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink)
             "publisher" $publisher
         -}}
+        {{- if not .PublishDate.IsZero -}}
+            {{- $article = collections.Merge $article (dict "datePublished" (.PublishDate.Format "2006-01-02T15:04:05-07:00")) -}}
+        {{- end -}}
+        {{- if not .Lastmod.IsZero -}}
+            {{- $article = collections.Merge $article (dict "dateModified" (.Lastmod.Format "2006-01-02T15:04:05-07:00")) -}}
+        {{- end -}}
         {{- with .Section }}{{ $article = collections.Merge $article (dict "articleSection" .) }}{{ end -}}
         {{- with $authors }}{{ $article = collections.Merge $article (dict "author" .) }}{{ end -}}
         {{- with $images }}{{ $article = collections.Merge $article (dict "image" .) }}{{ end -}}

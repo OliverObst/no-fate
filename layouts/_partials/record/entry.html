@@ -27,9 +27,11 @@
         {{- printf "</h%d>" $headingLevel | safeHTML -}}
     </header>
     {{- if and (ne ($page.Param "hideSummary") true) (ne $density "compact") }}
+    {{- with partial "content-summary.html" $page | plainify | htmlUnescape }}
     <div class="entry-content">
-        <p>{{ $page.Summary | plainify | htmlUnescape }}</p>
+        <p>{{ . }}</p>
     </div>
+    {{- end }}
     {{- end }}
     <dl class="nf-entry__facts">
         {{- with $model.Content.Format }}<div><dt>{{ i18n "nf_type" | default "Type" }}</dt><dd>{{ . | humanize }}</dd></div>{{ end }}

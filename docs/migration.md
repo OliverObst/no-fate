@@ -8,6 +8,13 @@ This guide uses only fictional paths and records. It applies whether the source
 is another Hugo theme, a different static-site generator, or an exported
 content system.
 
+Ordinary Hugo pages can keep their existing front matter and paths. No Fate
+does not require a date, excerpt or theme-specific field. It uses
+`content.format`, then Hugo's `.Type`, then `page` for the content format;
+visual modes resolve from the page, then current section, then
+`params.noFate.defaultMode`, then `editorial`. Omitted settings do not produce
+warnings.
+
 ## Migration principles
 
 1. Keep the existing production site available until the replacement has been
@@ -15,10 +22,11 @@ content system.
 2. Work in version control and pin a specific No Fate release or commit.
 3. Inventory URLs before moving files or changing permalink configuration.
 4. Preserve durable URLs wherever practical; redirect every deliberate change.
-5. Move substantive pages into leaf bundles so media and attribution travel
-   with the page.
-6. Separate content meaning from presentation: `content.format` describes the
-   material, while `visual.mode` controls its treatment.
+5. Prefer leaf bundles when bringing page-specific media and attribution
+   together; existing ordinary content files can retain their structure.
+6. When adding theme features, separate content meaning from presentation:
+   `content.format` describes the material, while `visual.mode` controls its
+   treatment.
 7. Migrate in small groups and compare generated output after each group.
 8. Do not carry stale, private or unsafe material forward merely because it
    existed on the previous site.
@@ -40,8 +48,12 @@ cannot clean it.
 Choose one installation method and pin it. A Hugo Module records the selected
 version in `go.mod` and its checksums in `go.sum`:
 
+The examples target the forthcoming `v0.1.1` release, planned for 5 September
+2026. Use them once the tag is published. Until then, use the published
+`v0.1.0` tag or an exact reviewed commit to evaluate these changes.
+
 ```sh
-hugo mod get github.com/OliverObst/no-fate@v0.1.0
+hugo mod get github.com/OliverObst/no-fate@v0.1.1
 hugo mod tidy
 ```
 
@@ -49,7 +61,7 @@ For a submodule, check out the intended tag inside the theme directory:
 
 ```sh
 git -C themes/no-fate fetch --tags
-git -C themes/no-fate checkout v0.1.0
+git -C themes/no-fate checkout v0.1.1
 ```
 
 Do not edit the imported theme. Put downstream overrides at matching paths in
@@ -94,19 +106,22 @@ decide whether unsafe or obsolete material stays public.
 These are starting points, not routing rules. Section names remain
 downstream-controlled, and any section can inherit any supported mode.
 
-Create substantive pages as leaf bundles:
+For new substantive pages, leaf bundles keep media together:
 
 ```sh
 hugo new content --kind essay essays/example-argument/index.md
 ```
 
 Move its images and downloads beside `index.md` rather than leaving them in a
-global uploads directory.
+global uploads directory. The bundle validator applies only when
+`content.format` is explicitly `artefact`, `essay`, `history`, `note`,
+`project` or `question`; a format inferred from Hugo's `.Type` does not trigger
+a warning.
 
 ## 4. Convert front matter deliberately
 
-A migrated page should keep its publication history while adopting the
-namespaced No Fate contract:
+Keep existing publication history and add the namespaced No Fate fields as
+you need their features. A page adopting these fields might look like this:
 
 ```yaml
 ---
@@ -146,6 +161,16 @@ Preserve `date` as the original publication date. Use `lastmod` for a genuine
 revision and add a visible editorial note when the argument or evidence has
 changed materially. Do not silently make an old article appear to have always
 said something new.
+
+Undated pages such as an about page can remain undated. For shared listing
+excerpts, No Fate uses an explicit `summary` through Hugo's `.Summary`, then
+`subtitle`, then `.Description`, then the manual or automatic `.Summary`.
+Manual `<!--more-->` markers retain Hugo's summary behaviour. Featured cards
+keep `subtitle`, then `.Summary`, then `.Description` as their fallback order;
+empty excerpts are omitted.
+Article openings continue to use `subtitle` or `description`, so an automatic
+summary does not duplicate the opening body text. SEO descriptions use
+`seo.description`, then `description`, then summary.
 
 No Fate temporarily reads legacy `canonicalURL`, `images` and cover-image
 values, but new or migrated pages should use `seo.canonical`, `seo.image` and

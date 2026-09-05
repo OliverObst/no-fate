@@ -24,7 +24,7 @@
             "title" .Title
             "content" $plainContent
             "permalink" .Permalink
-            "summary" (.Summary | plainify)
+            "summary" (partial "content-summary.html" . | plainify | htmlUnescape)
             "type" (index $contentModel "format" | default .Type)
             "topics" (.Params.topics | default .Params.tags | default slice)
         ) -}}

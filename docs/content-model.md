@@ -2,11 +2,12 @@
 
 No Fate content model version 1 keeps publishing metadata in five stable
 namespaces. It does not depend on section names, subject matter, author type, or
-site identity.
+site identity. Ordinary Hugo content works without these namespaces; add them
+when you need No Fate's editorial, visual or archive features.
 
 ## Complete page record
 
-Use this record for a substantive published page:
+This record illustrates the available fields for a substantive published page:
 
 ```yaml
 ---
@@ -59,15 +60,31 @@ seo:
 The six archetypes in `archetypes/` provide format-specific versions of this
 record.
 
-## Required fields
+## Defaults and required fields
 
-Every published regular page requires:
+Published regular pages are checked for a `title`. A date, `summary`,
+`subtitle`, `content.format` and `visual.mode` are optional. An undated about
+page with only a title and body is valid.
 
-- `title`
-- `date`
-- `summary` or `subtitle`
-- `content.format`
-- `visual.mode`, either on the page or its current section
+The displayed content format resolves from `content.format`, then Hugo's
+`.Type`, then `page`. Omitted theme fields use defaults without warnings.
+Unsupported theme values still produce warnings.
+
+Shared listing excerpts resolve in this order:
+
+1. an explicit front matter `summary`, rendered through Hugo's `.Summary`;
+2. `subtitle`;
+3. Hugo's `.Description`;
+4. Hugo's `.Summary`, including manual `<!--more-->` summaries or automatic
+   summaries from the body.
+
+Using `.Summary` preserves Hugo's own summary handling, including manual
+summary markers. Empty excerpts are omitted. Featured cards retain their
+existing order: `subtitle`, then `.Summary`, then `.Description` when no summary
+is available. Article openings use `subtitle`, then
+`description`; generated summaries remain excerpts and do not repeat the body
+above the article. SEO descriptions resolve from `seo.description`, then
+`description`, then summary.
 
 If `visual.hero` is set, `visual.hero_alt` is also required.
 
@@ -107,12 +124,12 @@ visual:
 
 `first-dispatch` resolves to `archive` without a mode in its own front matter.
 If neither page nor section declares a mode, the resolver uses
-`params.noFate.defaultMode`. The validator still reports the missing page or
-section declaration so the content contract remains explicit.
+`params.noFate.defaultMode`, then the built-in `editorial` fallback. No explicit
+mode declaration is required, and missing declarations do not produce warnings.
 
 ## Leaf page bundles
 
-Substantive formats must use leaf bundles:
+Leaf bundles are recommended for substantive pages and their media:
 
 ```text
 content/
@@ -124,7 +141,8 @@ content/
         └── source-note.pdf
 ```
 
-No Fate checks the bundle convention for these formats:
+No Fate warns about the bundle convention when `content.format` is explicitly
+set to one of these formats:
 
 - `artefact`
 - `essay`
@@ -134,7 +152,9 @@ No Fate checks the bundle convention for these formats:
 - `question`
 
 Media, captions, downloads, and source material then travel with the page and
-are available through Hugo page resources.
+are available through Hugo page resources. Formats inferred from Hugo's
+`.Type` do not trigger this warning, so existing ordinary content files can
+retain their structure.
 
 ## Page modes and image treatments
 
@@ -210,7 +230,7 @@ Content validation is enabled by default:
 
 Warnings cover:
 
-- missing required fields
+- missing page title
 - unsupported page modes
 - unsupported accents, headline scales, or opening alignments
 - missing hero alternative text
@@ -218,12 +238,12 @@ Warnings cover:
 - missing archive period or location metadata
 - missing archive source or rights metadata
 - excessive poster interruptions or poster components in record mode
-- substantive content outside leaf bundles
+- an explicit substantive `content.format` outside a leaf bundle
 - malformed or unknown proposition references
 
 Use `--panicOnWarning` in continuous integration to make these warnings fail a
-build. A legacy site may temporarily disable validation during migration, but
-new content should use the namespaced contract.
+build. Ordinary Hugo content does not need validation disabled or extra theme
+front matter to build without warnings.
 
 For migration only, No Fate still reads legacy `canonicalURL`, `images`, and
 cover image values where the namespaced equivalents are absent. New pages

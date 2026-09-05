@@ -7,8 +7,41 @@ and releases use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-09-05 (forthcoming)
+
+Prepared for the intended release date above. The tag and GitHub release have
+not yet been published.
+
+### Added
+
+- Regression tests for ordinary Hugo content, excerpt precedence, manual
+  summary markers, undated pages and feeds, and retained validation of
+  explicit theme metadata. These checks run in the Hugo build matrix and the
+  local quality suite.
+
+### Changed
+
+- Made dates, summaries, subtitles, `content.format` and `visual.mode`
+  optional for existing Hugo content. Content formats fall back to Hugo's
+  page type, then `page`; modes use the current section, site default or
+  `editorial` without warning when omitted.
+- Limited substantive leaf-bundle warnings to explicit `content.format`
+  values. Title, invalid theme values, hero alternative text, archive metadata
+  and proposition validation remain in place.
+- Documented ordinary-content adoption and the fallback rules, including a
+  minimal undated about page.
+- Updated current-version CI and Linux visual checks to Hugo 0.165.0, while
+  retaining support for Standard Hugo 0.158.0.
+
 ### Fixed
 
+- Shared listing, record and search excerpts now fall back from explicit
+  summary to subtitle, description and Hugo's manual or automatic summary,
+  preserving Hugo's summary-marker behaviour. Featured cards retain subtitle
+  and summary priority; article openings avoid repeating an automatically
+  generated summary above the body.
+- Omitted unavailable dates from article JSON-LD and RSS instead of emitting
+  year-one publication or modification dates for undated pages.
 - Inverted every text layer in wild-style entries on hover and keyboard focus
   so linked titles, summaries and metadata remain legible against the dark
   selection background.
@@ -111,4 +144,5 @@ and releases use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   credits.
 
 [Unreleased]: https://github.com/OliverObst/no-fate/compare/v0.1.0...HEAD
+[0.1.1]: https://github.com/OliverObst/no-fate/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/OliverObst/no-fate/releases/tag/v0.1.0

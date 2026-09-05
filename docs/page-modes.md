@@ -32,9 +32,11 @@ The distinction allows an essay to receive an archive treatment when it is
 evidence-led, or a project page to use record mode when it is primarily a
 formal index. No Fate does not infer the mode from a section name.
 
-`content.format` also drives validation and the opening kicker. Substantive
-formats such as `essay`, `history`, `note`, `project`, `question` and
-`artefact` are expected to use leaf page bundles.
+The opening kicker uses `content.format`, then Hugo's `.Type`, then `page`.
+When explicitly set, substantive formats such as `essay`, `history`, `note`,
+`project`, `question` and `artefact` produce a warning outside leaf page
+bundles. Formats inferred from ordinary Hugo content do not impose this
+convention.
 
 ## Choosing a mode
 
@@ -82,7 +84,8 @@ visual:
 ```
 
 `first-ledger/index.md` then inherits `archive` without repeating the mode.
-Other page-level visual fields remain page-controlled.
+Other page-level visual fields remain page-controlled. Omitting mode settings
+uses the defaults without a warning.
 
 Set the site fallback in configuration:
 
@@ -103,13 +106,18 @@ allowed values and fall back safely. A production build with
 
 ## Shared page contract
 
-Every published regular page requires:
+Published regular pages are checked for a `title`. Dates, excerpts and
+No Fate-specific front matter are optional, so an undated about page is valid.
+Existing Hugo content can use the default `editorial` presentation and retain
+its content paths.
 
-- `title`;
-- `date`;
-- either `summary` or `subtitle`;
-- `content.format`;
-- `visual.mode` on the page or its current section.
+Shared listing excerpts use an explicit `summary`, then `subtitle`, then
+Hugo's `.Description`, then its manual or automatic `.Summary`. Explicit
+summaries are rendered through `.Summary` to preserve Hugo's summary
+semantics. Featured cards preserve `subtitle`, then `.Summary`, then
+`.Description` as their fallback order; empty excerpts are omitted. Article
+openings use `subtitle` or `description` and
+do not repeat an automatically generated summary above the body.
 
 The stable namespaces are:
 
@@ -527,7 +535,7 @@ filters, search, media controls and decorative transforms while retaining:
 
 - title;
 - author when configured;
-- date;
+- date when available;
 - canonical URL;
 - body;
 - figure captions and public attribution;
@@ -581,18 +589,18 @@ Common warnings mean:
 
 | Warning | Resolution |
 | --- | --- |
-| missing `visual.mode` | declare it on the page or current section |
+| missing title | give the page a title |
 | unsupported mode | use `editorial`, `poster`, `archive` or `record` |
 | missing hero alt | add a meaningful `visual.hero_alt` or remove the hero |
 | unsupported treatment | choose a documented hero treatment |
 | archive period, location, source or rights missing | complete the archive record before publishing |
-| substantive content is not a leaf bundle | move it to `section/slug/index.md` |
+| explicit substantive `content.format` is not a leaf bundle | move it to `section/slug/index.md` to keep media with the page |
 | too many poster interruptions | remove or combine display components |
 | poster interruption in record mode | use ordinary headings, asides or table structure |
 
-Do not disable `params.noFate.validateContentModel` merely to publish an
-incomplete new page. Temporary disablement is intended only for a controlled
-legacy migration.
+Keep `params.noFate.validateContentModel` enabled to catch invalid theme values
+and incomplete metadata for features you use. Missing dates, excerpts, formats
+or mode declarations do not produce warnings.
 
 ## Reference fixtures
 

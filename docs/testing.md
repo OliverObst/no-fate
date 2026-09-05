@@ -11,6 +11,8 @@ The automated suite covers:
 - structural enforcement of the Section 27.2 stress fixtures;
 - disposable downstream builds installed through both Hugo Modules and a real
   Git submodule;
+- standard Hugo content with no theme-specific front matter, excerpt fallbacks
+  and validation of explicitly supplied theme metadata;
 - axe WCAG A and AA checks on representative pages and interactive states;
 - Lighthouse accessibility and performance scores, plus cumulative layout
   shift, on the home, poster, search, full record and 20-image archive pages;
@@ -57,9 +59,10 @@ This command:
 3. validates every generated HTML file;
 4. proves that the 20-image archive, 60-row table, maths/code/footnotes article,
    PDF download and long English/German titles are complete;
-5. runs axe across representative pages and states;
-6. compares the visual baselines;
-7. requires Lighthouse accessibility and performance scores of at least 95,
+5. builds ordinary downstream content and checks summary and format fallbacks;
+6. runs axe across representative pages and states;
+7. compares the visual baselines;
+8. requires Lighthouse accessibility and performance scores of at least 95,
    with cumulative layout shift no greater than 0.1, on five release pages.
 
 Lighthouse uses a 1440 × 900 desktop viewport and `provided` throttling against
@@ -79,6 +82,7 @@ npm run test:links
 npm run test:html
 npm run test:fixtures
 npm run test:installation
+npm run test:content-fallbacks
 npm run test:accessibility
 npm run test:visual
 npm run test:lighthouse
@@ -121,6 +125,27 @@ the demonstration title, people, fixture titles and routes. They prove that
 `exampleSite/` may remain in the theme repository without becoming downstream
 content. The test performs no remote fetch, so release-tag resolution remains
 an explicit release-checklist step.
+
+## Existing content compatibility
+
+Run `npm run test:content-fallbacks` or, without Node.js,
+`bash .github/scripts/check-content-fallbacks.sh`.
+
+The check builds a temporary consumer with ordinary Markdown posts, an undated
+about page and an empty page, with `--panicOnWarning` enabled and no
+theme-specific configuration. It verifies automatic and manual Hugo summaries,
+description fallbacks, existing explicit summaries and subtitles, the default
+page mode, and the standard Hugo page type as the displayed format. A flat
+Markdown file with `type: note` also checks that inferred formats do not impose
+leaf-bundle requirements. Undated pages and feeds must omit missing dates from
+structured metadata and RSS, while dated posts retain their dates.
+
+A page with explicit theme metadata verifies that its format and mode still
+take precedence. Separate failing builds prove that invalid modes and accents,
+a hero image without alternative text, and an explicit bundle format on a flat
+file still produce useful warnings. Every temporary site is removed on exit.
+
+## Browser accessibility
 
 `test:accessibility` runs axe on:
 

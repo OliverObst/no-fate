@@ -4,10 +4,14 @@ This checklist is the release gate for a tagged No Fate version. Required items
 must be complete before the tag is pushed. Record deliberate exceptions in the
 release notes rather than silently skipping a check.
 
-The first public release should use a pre-1.0 version while the public content
-contract is still settling. Follow Semantic Versioning and treat changes to
-front matter, template hooks, CSS extension points, data schemas and minimum
-Hugo versions as compatibility decisions.
+The current preparation targets **v0.1.1**, with an intended release date of
+**5 September 2026** (Australia/Sydney). The tag and GitHub release have not
+been published; the checks below remain gates before publication.
+
+Continue using pre-1.0 versions while the public content contract is settling.
+Follow Semantic Versioning and treat changes to front matter, template hooks,
+CSS extension points, data schemas and minimum Hugo versions as compatibility
+decisions.
 
 ## 1. Define the release
 
@@ -111,6 +115,7 @@ node .github/scripts/check-section-27-fixtures.mjs exampleSite/public
 bash .github/scripts/check-structured-records.sh exampleSite/public
 bash .github/scripts/check-release-hardening.sh exampleSite/public
 bash .github/scripts/check-release-docs.sh
+bash .github/scripts/check-content-fallbacks.sh
 npm ci
 npx playwright install chromium
 npm run test:quality
@@ -118,6 +123,9 @@ npm run test:installation
 ```
 
 - [ ] All local commands pass.
+- [ ] Ordinary Hugo content builds with `--panicOnWarning`, excerpts follow
+  the documented fallbacks and unavailable dates are omitted from metadata.
+- [ ] Explicit invalid theme metadata still produces the expected warnings.
 - [ ] Rendered local links and fragments pass.
 - [ ] Every generated HTML document passes the configured standards validator.
 - [ ] Axe passes representative light, dark, filtered and narrow states.
@@ -181,7 +189,7 @@ with a passing automated score.
 - [ ] Output is A4 with a light background and useful margins.
 - [ ] Navigation, filters, search, media controls and decorative treatments are
   absent.
-- [ ] Title, author, date, canonical URL and body remain.
+- [ ] Title, author and date when available, canonical URL and body remain.
 - [ ] Figures retain captions and public attribution.
 - [ ] Artefact numbers and sources remain real text.
 - [ ] External link destinations are useful on paper.
@@ -223,7 +231,7 @@ Use temporary, empty Hugo sites rather than the theme's own example.
 Only continue after the release commit and CI matrix pass.
 
 ```sh
-version=v0.1.0
+version=v0.1.1
 git tag -s "$version" -m "No Fate $version"
 git push origin "$version"
 gh release create "$version" \

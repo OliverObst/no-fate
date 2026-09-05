@@ -1,0 +1,12 @@
+{{- /* Keep authored summaries, then use standard Hugo content as a fallback. */ -}}
+{{- $summary := "" -}}
+{{- if .Params.summary -}}
+    {{- $summary = .Summary -}}
+{{- else if .Params.subtitle -}}
+    {{- $summary = .Params.subtitle | markdownify -}}
+{{- else if .Description -}}
+    {{- $summary = .Description | markdownify -}}
+{{- else -}}
+    {{- $summary = .Summary -}}
+{{- end -}}
+{{- return $summary -}}

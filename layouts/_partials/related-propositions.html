@@ -15,7 +15,7 @@
         {{- range . -}}
         <li>
             <a href="{{ .RelPermalink }}" rel="related">{{ .LinkTitle }}</a>
-            {{- with .Params.summary }}<span>{{ . }}</span>{{ end -}}
+            {{- with partial "content-summary.html" . | plainify | htmlUnescape }}<span>{{ . }}</span>{{ end -}}
         </li>
         {{- end -}}
     </ul>

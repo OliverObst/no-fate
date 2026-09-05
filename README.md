@@ -10,10 +10,10 @@ structure, or editorial position.
 
 ![No Fate wild style preview](https://raw.githubusercontent.com/OliverObst/no-fate/main/images/screenshot.png)
 
-> Development status: No Fate is in foundation development and has not yet
-> published its first tagged release. The repository currently establishes the
-> public theme contract and retains selected infrastructure from its pinned
-> PaperMod foundation. See [UPSTREAM.md](UPSTREAM.md) for exact provenance.
+> Release status: No Fate v0.1.0 is published. This worktree prepares v0.1.1,
+> planned for 5 September 2026; its tag and GitHub release are not yet
+> published. See [CHANGELOG.md](CHANGELOG.md) for the forthcoming changes and
+> [UPSTREAM.md](UPSTREAM.md) for the pinned PaperMod provenance.
 
 ## Principles
 
@@ -76,6 +76,10 @@ version recorded in CI, plus the current Hugo Extended release.
 Pin a released tag. Do not make a production site follow the theme's `main`
 branch.
 
+The examples below target the forthcoming `v0.1.1` tag and can be used after
+it is published. Until then, use the published `v0.1.0` tag or an exact reviewed
+commit to evaluate the forthcoming changes.
+
 ### Hugo Module
 
 Initialise modules in the downstream site if needed:
@@ -95,17 +99,16 @@ Add the import to the downstream site's `hugo.toml`:
 Pin the release in the downstream site's module graph:
 
 ```sh
-hugo mod get github.com/OliverObst/no-fate@v0.1.0
+hugo mod get github.com/OliverObst/no-fate@v0.1.1
 ```
 
-Before a release exists, evaluators may use an exact commit SHA. Released sites
-should use a semantic version tag.
+Released sites should use a semantic version tag.
 
 ### Git submodule
 
 ```sh
 git submodule add https://github.com/OliverObst/no-fate.git themes/no-fate
-git -C themes/no-fate checkout v0.1.0
+git -C themes/no-fate checkout v0.1.1
 ```
 
 Then select the theme:
@@ -208,7 +211,7 @@ visual:
 
 ## Page modes
 
-Every substantive page selects one of four modes. These names form the public
+Every regular page uses one of four modes. These names form the public
 content contract. A shared resolver and semantic article shell preserve the
 same document structure while mode-specific openings, metadata, width rules,
 components and print behaviour change the presentation.
@@ -239,9 +242,10 @@ visual:
 ```
 
 Resolution order is page `visual.mode`, then the current section's
-`visual.mode`, then `params.noFate.defaultMode`. The current section may have
-any name and may be nested. Unsupported values produce a build warning and
-fall back to the configured default. See [Page modes](docs/page-modes.md) for
+`visual.mode`, then `params.noFate.defaultMode`, then `editorial`. The current
+section may have any name and may be nested. Omitted settings use these
+defaults without warnings. Unsupported values produce a build warning and
+fall back safely. See [Page modes](docs/page-modes.md) for
 the complete behaviour, front matter options and authoring constraints.
 
 ## Repository architecture
@@ -280,9 +284,30 @@ Section names are not fixed. The demonstration site uses Essays, Questions,
 Notes, Archives, Projects, Record, and About only as examples. A downstream
 site may rename or remove all of them without changing the theme.
 
-Use leaf bundles for substantive pages and their media. The content validator
-checks this convention for essays, questions, notes, histories, projects, and
-artefacts:
+Existing Hugo content works without No Fate-specific front matter. For
+example, `content/about.md` can contain:
+
+```markdown
+---
+title: "About"
+description: "Notes on our work and the people behind it."
+---
+
+We write about the things we make and maintain.
+```
+
+Dates are optional. The content format falls back from `content.format` to
+Hugo's page type, then `page`; the visual mode defaults to `editorial` unless
+configured otherwise. Listing excerpts use an explicit `summary`, then
+`subtitle`, then Hugo's `.Description`, then its manual or automatic
+`.Summary`. Empty excerpts are omitted. See the
+[content model](docs/content-model.md) for shared and featured excerpt rules.
+
+Leaf bundles are recommended for substantive pages and their media. The
+content validator warns about this convention only when `content.format` is
+explicitly set to `essay`, `question`, `note`, `history`, `project` or
+`artefact`. Ordinary Hugo content files can keep their existing structure. A
+leaf bundle looks like this:
 
 ```text
 content/
@@ -305,9 +330,10 @@ visual:
 ```
 
 The stable front matter contract uses the `content`, `editorial`, `visual`,
-`archive`, and `seo` namespaces. Published pages are checked for required
-fields, recognised modes and image treatments, hero alternative text, bundle
-structure, and proposition references. See
+`archive`, and `seo` namespaces. These fields are optional enhancements.
+Published pages are checked for a title, recognised theme values, hero
+alternative text, archive metadata, explicit format bundle conventions, and
+proposition references. See
 [Content model](docs/content-model.md) for the complete schema, inheritance
 rules, supported values, proposition behaviour, and migration fallbacks.
 

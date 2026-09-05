@@ -31,10 +31,10 @@ jobs:
           - hugo-version: "0.158.0"
             edition: standard
             package-prefix: hugo
-          - hugo-version: "0.164.0"
+          - hugo-version: "0.165.0"
             edition: standard
             package-prefix: hugo
-          - hugo-version: "0.164.0"
+          - hugo-version: "0.165.0"
             edition: extended
             package-prefix: hugo_extended
 
@@ -77,6 +77,9 @@ jobs:
         if: matrix.edition == 'standard'
         run: npm run test:installation
 
+      - name: Check standard Hugo content fallbacks
+        run: bash .github/scripts/check-content-fallbacks.sh
+
       - name: Check demonstration boundary
         run: bash .github/scripts/check-demo-boundary.sh
 
@@ -110,7 +113,7 @@ jobs:
 
       - name: Install Hugo
         env:
-          HUGO_VERSION: "0.164.0"
+          HUGO_VERSION: "0.165.0"
         run: |
           package="hugo_${HUGO_VERSION}_linux-amd64.deb"
           url="https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/${package}"

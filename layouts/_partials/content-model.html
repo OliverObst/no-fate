@@ -37,7 +37,7 @@
 
 {{- return (dict
     "Content" (dict
-        "Format" (index $content "format" | default "")
+        "Format" (index $content "format" | default $page.Type | default "page")
         "Status" (index $content "status" | default "")
         "OriginalDate" (index $content "original_date")
         "MediaType" (index $content "media_type" | default "")

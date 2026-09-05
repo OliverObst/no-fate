@@ -33,7 +33,7 @@ const user = typeof process.getuid === "function" && typeof process.getgid === "
 const quotedArgs = extraArgs.map((argument) => `'${argument.replaceAll("'", "'\\''")}'`).join(" ");
 const command = [
   "curl --fail --silent --show-error --location",
-  `--output /tmp/hugo.deb https://github.com/gohugoio/hugo/releases/download/v0.164.0/hugo_0.164.0_linux-${architecture}.deb`,
+  `--output /tmp/hugo.deb https://github.com/gohugoio/hugo/releases/download/v0.165.0/hugo_0.165.0_linux-${architecture}.deb`,
   "&& dpkg-deb --extract /tmp/hugo.deb /tmp/hugo",
   "&& export PATH=/tmp/hugo/usr/local/bin:/tmp/hugo/usr/bin:$PATH",
   `&& npx playwright test --project=visual ${quotedArgs}`

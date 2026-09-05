@@ -7,6 +7,6 @@
     {{- with .Params.subtitle }}
     <p class="post-description">{{ . }}</p>
     {{- else }}
-        {{- with .Summary }}<p class="entry-content">{{ . | plainify }}</p>{{ end }}
+        {{- with or .Summary (.Description | markdownify) | plainify | htmlUnescape }}<p class="entry-content">{{ . }}</p>{{ end }}
     {{- end }}
 </article>
